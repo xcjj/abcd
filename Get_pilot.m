@@ -1,0 +1,30 @@
+%函数功能为去导频，去除导频矩阵，得到没有到导频的矩阵
+function[output,H]=Get_pilot(input,pilot_interval,symbol_count)
+
+%output为去除导频后得到的OFDM信号
+%input为去CP后得到的矩阵，大小为128*1200
+%H为导频矩阵
+%pilot_interval为导频间隔
+[m,n]=size(input);
+output_temp=zeros(m,n*pilot_interval/(pilot_interval+1));
+H_temp=zeros(m,n/(pilot_interval+1));
+k=1;
+i=1;
+while(k<=n/(pilot_interval+1))
+    H_temp(:,k)=input(:,(pilot_interval+1)*i-pilot_interval);
+    k=k+1;
+    i=i+1;
+end
+
+j=2;
+q=1;
+r=1;
+while(q<=n*pilot_interval/(pilot_interval+1))
+    output_temp(:,q:(q+pilot_interval-1))=input(:,j:(j+pilot_interval-1));
+    q=pilot_interval*r+1;
+    j=(pilot_interval+1)*r+2;
+    r=r+1;
+end
+output=output_temp;
+H=H_temp;
+end
